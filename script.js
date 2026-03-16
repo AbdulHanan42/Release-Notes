@@ -224,6 +224,80 @@ function initializeForm() {
         document.querySelector('.file-upload span').textContent = 'Select file to upload';
     }
 
+    // Generate PDF from form data
+    function generatePDF(data) {
+        console.log('Generating PDF with data:', data); // Debug log
+
+        // Function to sanitize HTML for PDF (allow basic formatting)
+        function sanitizeHTML(html) {
+            if (!html) return '';
+            // Allow basic tags
+            return html.replace(/<(?!\/?(b|i|u|strong|em|br|p|div)\b)[^>]*>/gi, '');
+        }
+
+        const pdfContent = `
+            <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: white;">
+                <h1 style="color: #333; border-bottom: 2px solid #00c853; padding-bottom: 10px; margin-bottom: 20px;">${data.title || 'Release Notes'}</h1>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 30px; background: #f5f5f5; padding: 15px; border-radius: 5px;">
+                    <div><strong>Release Number:</strong> ${data.releaseNumber || 'N/A'}</div>
+                    <div><strong>Tag:</strong> ${data.tag || 'N/A'}</div>
+                    <div><strong>Date:</strong> ${data.releaseDate ? new Date(data.releaseDate).toLocaleDateString() : 'N/A'}</div>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h2 style="color: #00c853; margin-bottom: 10px;">Description</h2>
+                    <div style="line-height: 1.6; color: #555;">${sanitizeHTML(data.description) || 'No description provided.'}</div>
+                </div>
+                
+                ${data.sections.map(section => `
+                    <div style="margin-bottom: 30px; border-left: 4px solid #ff6633; padding-left: 15px;">
+                        <h3 style="color: #ff6633; margin-bottom: 10px;">${section.title || 'Untitled Section'}</h3>
+                        <div style="line-height: 1.6; color: #555;">${sanitizeHTML(section.description) || 'No description provided.'}</div>
+                    </div>
+                `).join('')}
+                
+                <div style="text-align: center; margin-top: 40px; color: #999; font-size: 12px;">
+                    Generated on ${new Date().toLocaleString()}
+                </div>
+            </div>
+        `;
+
+        console.log('PDF Content HTML:', pdfContent); // Debug log
+
+        // Create a temporary element to hold the content
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = pdfContent;
+        tempDiv.style.position = 'absolute';
+        tempDiv.style.top = '-10000px';
+        tempDiv.style.left = '-10000px';
+        tempDiv.style.width = '800px';
+        tempDiv.style.opacity = '0';
+        document.body.appendChild(tempDiv);
+
+        console.log('Temp div content:', tempDiv.innerHTML); // Debug log
+
+        // PDF options
+        const options = {
+            margin: 1,
+            filename: `Release-${data.releaseNumber || 'Notes'}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+
+        // Generate and download PDF
+        html2pdf().set(options).from(tempDiv).save().then(() => {
+            // Remove temporary element
+            document.body.removeChild(tempDiv);
+            alert('PDF downloaded successfully!');
+        }).catch(error => {
+            console.error('PDF generation failed:', error);
+            alert('Failed to generate PDF. Please try again.');
+            document.body.removeChild(tempDiv);
+        });
+    }
+
     // Handle form submit
     function handleFormSubmit() {
         const formData = {
@@ -231,7 +305,7 @@ function initializeForm() {
             releaseNumber: document.getElementById('releaseNumber').value,
             tag: document.getElementById('tag').value,
             releaseDate: document.getElementById('releaseDate').value,
-            description: description.innerHTML,
+            description: description.innerHTML.trim() || description.textContent.trim(),
             sections: []
         };
 
@@ -239,13 +313,17 @@ function initializeForm() {
         const sections = document.querySelectorAll('.section-item');
         sections.forEach((section, index) => {
             const sectionNum = index + 1;
+            const sectionDesc = document.getElementById(`sectionDescription${sectionNum}`);
             formData.sections.push({
                 title: document.getElementById(`sectionTitle${sectionNum}`).value,
-                description: document.getElementById(`sectionDescription${sectionNum}`).innerHTML
+                description: sectionDesc.innerHTML.trim() || sectionDesc.textContent.trim()
             });
         });
 
-        console.log('Form Data:', formData);
-        alert('Form submitted! Check console for data.');
+        console.log('Form Data:', formData); // Debug log
+        // alert('Form Data: ' + JSON.stringify(formData, null, 2)); // Debug alert - commented out
+
+        // Generate and download PDF
+        generatePDF(formData);
     }
 }
