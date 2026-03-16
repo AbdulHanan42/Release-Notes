@@ -356,5 +356,8 @@ function initializeForm() {
 
         // Generate and download PDF
         generatePDF(formData);
+
+        // Clear the form after submission
+        clearForm();
     }
 }
