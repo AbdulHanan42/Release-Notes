@@ -300,28 +300,59 @@ function initializeForm() {
 
     // Handle form submit
     function handleFormSubmit() {
+        // Helper function to get content from contenteditable div
+        function getContentFromEditor(elementId) {
+            const element = document.getElementById(elementId);
+            if (!element) {
+                console.log(`Element not found: ${elementId}`);
+                return '';
+            }
+            
+            // Get innerHTML first (preserves formatting), fallback to textContent
+            let content = element.innerHTML.trim();
+            if (!content || content === '<br>') {
+                content = element.textContent.trim();
+            }
+            console.log(`Content from ${elementId}:`, content);
+            return content;
+        }
+
         const formData = {
             title: document.getElementById('title').value,
             releaseNumber: document.getElementById('releaseNumber').value,
             tag: document.getElementById('tag').value,
             releaseDate: document.getElementById('releaseDate').value,
-            description: description.innerHTML.trim() || description.textContent.trim(),
+            description: getContentFromEditor('description'),
             sections: []
         };
 
         // Collect section data
         const sections = document.querySelectorAll('.section-item');
-        sections.forEach((section, index) => {
-            const sectionNum = index + 1;
+        console.log(`Found ${sections.length} sections`);
+        
+        sections.forEach((section) => {
+            const sectionNum = section.getAttribute('data-section');
+            console.log(`Processing section with data-section: ${sectionNum}`);
+            
+            const sectionTitle = document.getElementById(`sectionTitle${sectionNum}`);
             const sectionDesc = document.getElementById(`sectionDescription${sectionNum}`);
-            formData.sections.push({
-                title: document.getElementById(`sectionTitle${sectionNum}`).value,
-                description: sectionDesc.innerHTML.trim() || sectionDesc.textContent.trim()
-            });
+            
+            console.log(`Section title element:`, sectionTitle);
+            console.log(`Section desc element:`, sectionDesc);
+            
+            if (sectionTitle && sectionDesc) {
+                const sectionData = {
+                    title: sectionTitle.value,
+                    description: getContentFromEditor(`sectionDescription${sectionNum}`)
+                };
+                console.log(`Section data:`, sectionData);
+                formData.sections.push(sectionData);
+            } else {
+                console.log(`Missing elements for section ${sectionNum}`);
+            }
         });
 
         console.log('Form Data:', formData); // Debug log
-        // alert('Form Data: ' + JSON.stringify(formData, null, 2)); // Debug alert - commented out
 
         // Generate and download PDF
         generatePDF(formData);
