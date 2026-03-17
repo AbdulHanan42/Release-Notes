@@ -11,27 +11,42 @@
 <body>
     <div class="container">
         <form id="releaseForm">
-            <!-- Title Section -->
-            <div class="form-group">
-                <label for="title">Title</label>
-                <input type="text" id="title" placeholder="Enter Release Title">
-            </div>
+            <!-- Employee Information Section -->
+            <div class="employee-section">
+                <h2 class="employee-section-title">Employee Information</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="employeeName">Employee Name</label>
+                        <input type="text" id="employeeName" placeholder="Enter Employee Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="employeeID">Employee ID</label>
+                        <input type="text" id="employeeID" placeholder="Enter Employee ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="designation">Designation</label>
+                        <input type="text" id="designation" placeholder="Enter Designation">
+                    </div>
+                </div>
 
-            <!-- Release Number, Tag, and Release Date Row -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="releaseNumber">Release Number</label>
-                    <input type="text" id="releaseNumber" placeholder="Enter Release Title">
-                </div>
-                <div class="form-group">
-                    <label for="tag">Tag</label>
-                    <input type="text" id="tag" placeholder="Enter Release Tag">
-                </div>
-                <div class="form-group">
-                    <label for="releaseDate">Release Date</label>
-                    <div class="date-input-wrapper">
-                        <input type="date" id="releaseDate" placeholder="Select the Release Date">
-                        <span class="calendar-icon">📅</span>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="teamLeadName">Team Lead Name</label>
+                        <input type="text" id="teamLeadName" placeholder="Enter Team Lead Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="shift">Shift</label>
+                        <select id="shift">
+                            <option value="">Select Shift</option>
+                            <option value="A">Shift A</option>
+                            <option value="B">Shift B</option>
+                            <option value="C">Shift C</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="shiftInchargeName">Shift Incharge Name</label>
+                        <input type="text" id="shiftInchargeName" placeholder="Enter Shift Incharge Name">
                     </div>
                 </div>
             </div>
@@ -62,6 +77,42 @@
                     <button type="button" class="toolbar-btn" data-command="createLink">🔗</button>
                 </div>
                 <div id="description" class="editor-content" contenteditable="true"></div>
+            </div>
+
+            <!-- Shift Summary Section -->
+            <div class="shift-summary-section">
+                <h3 class="section-title">Shift Summary</h3>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="receiptNumber">Number of Receipts</label>
+                        <input type="number" id="receiptNumber" placeholder="Enter total receipts" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="receiptComplete">Receipts Complete</label>
+                        <input type="number" id="receiptComplete" placeholder="Enter completed receipts" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="receiptIncomplete">Receipts Incomplete</label>
+                        <input type="number" id="receiptIncomplete" placeholder="Enter incomplete receipts" min="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vehicleDispatched">Vehicles Dispatched</label>
+                        <input type="number" id="vehicleDispatched" placeholder="Enter vehicles dispatched" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="vehiclePending">Vehicles Pending</label>
+                        <input type="number" id="vehiclePending" placeholder="Enter pending vehicles" min="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="shiftSummary">Shift Summary</label>
+                    <textarea id="shiftSummary" placeholder="Enter shift summary" rows="4"></textarea>
+                </div>
             </div>
 
             <!-- File Upload Section -->

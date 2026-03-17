@@ -11,15 +11,12 @@ function initializeForm() {
     const dynamicSections = document.getElementById('dynamicSections');
     const clearBtn = document.querySelector('.btn-clear');
     const description = document.getElementById('description');
-    const releaseDateInput = document.getElementById('releaseDate');
+// Remove releaseDateInput reference
 
     // Section counter
     let sectionCount = 0;
 
-    // Release date change handler
-    releaseDateInput.addEventListener('change', function () {
-        console.log('Release Date selected:', this.value);
-    });
+    // Remove release date handler since it's no longer used
 
     // Editor toolbar functionality
     initializeEditor();
@@ -222,6 +219,22 @@ function initializeForm() {
 
         // Reset file upload text
         document.querySelector('.file-upload span').textContent = 'Select file to upload';
+        
+        // Reset employee information fields
+        document.getElementById('employeeName').value = '';
+        document.getElementById('employeeID').value = '';
+        document.getElementById('designation').value = '';
+        document.getElementById('teamLeadName').value = '';
+        document.getElementById('shift').value = '';
+        document.getElementById('shiftInchargeName').value = '';
+        
+        // Reset shift summary fields
+        document.getElementById('receiptNumber').value = '';
+        document.getElementById('receiptComplete').value = '';
+        document.getElementById('receiptIncomplete').value = '';
+        document.getElementById('vehicleDispatched').value = '';
+        document.getElementById('vehiclePending').value = '';
+        document.getElementById('shiftSummary').value = '';
     }
 
     // Generate PDF from form data
@@ -237,12 +250,27 @@ function initializeForm() {
 
         const pdfContent = `
             <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; background: white;">
-                <h1 style="color: #333; border-bottom: 2px solid #00c853; padding-bottom: 10px; margin-bottom: 20px;">${data.title || 'Release Notes'}</h1>
+                <h1 style="color: #0066cc; border-bottom: 2px solid #0066cc; padding-bottom: 10px; margin-bottom: 20px;">Shift Report</h1>
                 
-                <div style="display: flex; justify-content: space-between; margin-bottom: 30px; background: #f5f5f5; padding: 15px; border-radius: 5px;">
-                    <div><strong>Release Number:</strong> ${data.releaseNumber || 'N/A'}</div>
-                    <div><strong>Tag:</strong> ${data.tag || 'N/A'}</div>
-                    <div><strong>Date:</strong> ${data.releaseDate ? new Date(data.releaseDate).toLocaleDateString() : 'N/A'}</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; background: #e8f4f8; padding: 15px; border-radius: 5px; border-left: 4px solid #0066cc;">
+                    <div><strong>Employee Name:</strong> ${data.employeeName || 'N/A'}</div>
+                    <div><strong>Employee ID:</strong> ${data.employeeID || 'N/A'}</div>
+                    <div><strong>Designation:</strong> ${data.designation || 'N/A'}</div>
+                    <div><strong>Team Lead:</strong> ${data.teamLeadName || 'N/A'}</div>
+                    <div><strong>Shift:</strong> ${data.shift ? 'Shift ' + data.shift : 'N/A'}</div>
+                    <div><strong>Shift Incharge:</strong> ${data.shiftInchargeName || 'N/A'}</div>
+                </div>
+                
+                <div style="margin-bottom: 30px; background: #f0f8ff; padding: 15px; border-radius: 5px; border-left: 4px solid #007bff;">
+                    <h3 style="color: #007bff; margin-top: 0; margin-bottom: 10px;">Shift Summary</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; color: #555;">
+                        <div><strong>Total Receipts:</strong> ${data.shiftSummary.receiptNumber || 0}</div>
+                        <div><strong>Receipts Complete:</strong> ${data.shiftSummary.receiptComplete || 0}</div>
+                        <div><strong>Receipts Incomplete:</strong> ${data.shiftSummary.receiptIncomplete || 0}</div>
+                        <div><strong>Vehicles Dispatched:</strong> ${data.shiftSummary.vehicleDispatched || 0}</div>
+                        <div><strong>Vehicles Pending:</strong> ${data.shiftSummary.vehiclePending || 0}</div>
+                    </div>
+                    ${data.shiftSummary.shiftSummary ? `<div style="margin-top: 10px; line-height: 1.6;"><strong>Summary:</strong> ${data.shiftSummary.shiftSummary}</div>` : ''}
                 </div>
                 
                 <div style="margin-bottom: 30px;">
@@ -280,7 +308,7 @@ function initializeForm() {
         // PDF options
         const options = {
             margin: 1,
-            filename: `Release-${data.releaseNumber || 'Notes'}.pdf`,
+            filename: `Shift-Report-${data.employeeID || 'Report'}.pdf`,
             image: { type: 'jpeg', quality: 0.98 },
             html2canvas: { scale: 2, useCORS: true },
             jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
@@ -318,11 +346,21 @@ function initializeForm() {
         }
 
         const formData = {
-            title: document.getElementById('title').value,
-            releaseNumber: document.getElementById('releaseNumber').value,
-            tag: document.getElementById('tag').value,
-            releaseDate: document.getElementById('releaseDate').value,
+            employeeName: document.getElementById('employeeName').value,
+            employeeID: document.getElementById('employeeID').value,
+            designation: document.getElementById('designation').value,
+            teamLeadName: document.getElementById('teamLeadName').value,
+            shift: document.getElementById('shift').value,
+            shiftInchargeName: document.getElementById('shiftInchargeName').value,
             description: getContentFromEditor('description'),
+            shiftSummary: {
+                receiptNumber: document.getElementById('receiptNumber').value || 0,
+                receiptComplete: document.getElementById('receiptComplete').value || 0,
+                receiptIncomplete: document.getElementById('receiptIncomplete').value || 0,
+                vehicleDispatched: document.getElementById('vehicleDispatched').value || 0,
+                vehiclePending: document.getElementById('vehiclePending').value || 0,
+                shiftSummary: document.getElementById('shiftSummary').value
+            },
             sections: []
         };
 
