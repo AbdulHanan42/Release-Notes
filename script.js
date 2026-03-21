@@ -348,7 +348,7 @@ function initializeForm() {
         const formData = {
             employeeName: document.getElementById('employeeName').value,
             employeeID: document.getElementById('employeeID').value,
-            designation: document.getElementById('designation').value,
+            designation: document.getElementById('designtion').value,
             teamLeadName: document.getElementById('teamLeadName').value,
             shift: document.getElementById('shift').value,
             shiftInchargeName: document.getElementById('shiftInchargeName').value,
